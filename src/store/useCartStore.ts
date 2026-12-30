@@ -1,3 +1,4 @@
+import {slug} from "../service/tenant";
 import { create } from "zustand";
 
 import { createJSONStorage, persist } from "zustand/middleware";
@@ -158,7 +159,7 @@ export const useCartStore = create<CartState>()(
     }),
 
     {
-      name: "athletix-store-cart",
+      name: "athletix-store-cart:"+slug,
 
       storage: createJSONStorage(() => localStorage),
 

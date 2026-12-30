@@ -31,15 +31,9 @@ const navigation = [
     path: "/",
   },
 
-/*   {
-    label: "Diretoria",
-    path: "/diretoria",
-  },
- */
-  // {
-  //   label: "Eventos",
-  //   path: "/eventos",
-  // },
+  {label: "Nossa equipe", path: "/organograma"},
+  {label: "Eventos", path: "/eventos"},
+  {label: "Vagas", path: "/vagas"},
 
   {
     label: "Loja",
@@ -86,6 +80,17 @@ export function Navbar() {
   const transitionNavigate =
     useViewTransitionNavigate();
 
+  useEffect(()=>{
+    if(!menuOpen)return
+    const toggle=document.querySelector<HTMLButtonElement>('.navbar__menu-button')
+    const onKey=(e:KeyboardEvent)=>{
+      if(e.key==='Escape'){setMenuOpen(false);toggle?.focus()}
+    }
+    document.addEventListener('keydown',onKey)
+    const frame=requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('.navbar__close')?.focus())
+    return ()=>{cancelAnimationFrame(frame);document.removeEventListener('keydown',onKey)}
+  },[menuOpen])
+
   function closeMenu() {
     setMenuOpen(false);
   }
@@ -96,12 +101,12 @@ export function Navbar() {
 
   function loadComprador() {
     const token =
-      localStorage.getItem(
+      sessionStorage.getItem(
         COMPRADOR_TOKEN_KEY,
       );
 
     const storedComprador =
-      localStorage.getItem(
+      sessionStorage.getItem(
         COMPRADOR_USER_KEY,
       );
 
@@ -124,11 +129,11 @@ export function Navbar() {
         parsedComprador,
       );
     } catch {
-      localStorage.removeItem(
+      sessionStorage.removeItem(
         COMPRADOR_TOKEN_KEY,
       );
 
-      localStorage.removeItem(
+      sessionStorage.removeItem(
         COMPRADOR_USER_KEY,
       );
 
@@ -175,11 +180,11 @@ export function Navbar() {
   }
 
   function handleLogout() {
-    localStorage.removeItem(
+    sessionStorage.removeItem(
       COMPRADOR_TOKEN_KEY,
     );
 
-    localStorage.removeItem(
+    sessionStorage.removeItem(
       COMPRADOR_USER_KEY,
     );
 
@@ -276,7 +281,7 @@ export function Navbar() {
          * NAVEGAÇÃO
          */}
 
-        <nav
+        <nav id="main-navigation"
           className={`navbar__navigation ${
             menuOpen
               ? "navbar__navigation--open"
@@ -319,8 +324,8 @@ export function Navbar() {
             {navigation.map(
               (item) => {
                 const isActive =
-                  location.pathname ===
-                  item.path;
+                  location.pathname === item.path ||
+                  (item.path !== "/" && location.pathname.startsWith(item.path + "/"));
 
                 return (
                   <li
@@ -328,28 +333,16 @@ export function Navbar() {
                       item.path
                     }
                   >
-                    <button
-                      type="button"
-                      className={`navbar__link ${
-                        isActive
-                          ? "navbar__link--active"
-                          : ""
-                      }`}
-                      onClick={() =>
-                        handleNavigation(
-                          item.path,
-                        )
-                      }
-                      aria-current={
-                        isActive
-                          ? "page"
-                          : undefined
-                      }
-                    >
-                      {
-                        item.label
-                      }
-                    </button>
+                    <a href={item.path}
+                      className={isActive ? "navbar__link navbar__link--active" : "navbar__link"}
+                      onClick={event=>{
+                        if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return
+                        event.preventDefault()
+                        handleNavigation(item.path)
+                      }}
+                      aria-current={isActive?"page":undefined}>
+                      {item.label}
+                    </a>
                   </li>
                 );
               },
@@ -571,7 +564,7 @@ export function Navbar() {
 
         <button
           type="button"
-          className="navbar__menu-button"
+          className="navbar__menu-button" aria-controls="main-navigation"
           onClick={() =>
             setMenuOpen(
               (current) =>

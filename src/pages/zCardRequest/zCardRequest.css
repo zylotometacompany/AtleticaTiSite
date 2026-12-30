@@ -351,10 +351,9 @@
   min-width: 0;
 }
 .zcard-summary strong {
-  overflow: hidden;
-  font-size: 0.76rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  font-size: .9rem;
+  line-height: 1.45;
 }
 
 .zcard-consent {
@@ -362,9 +361,9 @@
   align-items: flex-start;
   gap: 10px;
   margin-top: 18px;
-  color: rgba(36, 16, 47, 0.56);
-  font-size: 0.7rem;
-  line-height: 1.45;
+  color: #594961;
+  font-size: .875rem;
+  line-height: 1.55;
 }
 
 .zcard-form__actions {
@@ -726,3 +725,17 @@
     padding: 6px;
   }
 }
+
+.zcard-field,.zcard-form__grid>*,.zcard-preview-column{min-width:0;overflow-wrap:anywhere}
+.zcard-field input,.zcard-field select{box-sizing:border-box;max-width:100%;min-width:0}
+.zcard-form__request-error{overflow-wrap:anywhere}
+.zcard-form__next:focus-visible,.zcard-form__back:focus-visible,.zcard-plans :focus-visible{outline:3px solid #9150e8;outline-offset:3px}
+@media(max-width:600px){.zcard-form__grid,.zcard-plans{grid-template-columns:minmax(0,1fr)}.zcard-field input,.zcard-field select{font-size:16px}.zcard-form__next,.zcard-form__back{min-height:46px;white-space:normal}.zcard-preview-column .zcard-card{max-width:100%;box-sizing:border-box}}
+
+.zcard-request .zcard-summary{padding:20px;gap:18px;background:#f6f2fc;border:1px solid #e6dbf7}
+.zcard-request .zcard-field input,.zcard-request .zcard-field select{min-height:48px}
+.zcard-request .zcard-form__actions{gap:12px;flex-wrap:wrap}
+.zcard-request .zcard-form__next,.zcard-request .zcard-form__back{min-height:46px;font-size:.95rem}
+.zcard-request .zcard-field__error{font-size:.85rem;line-height:1.5}
+.zcard-request .zcard-consent input{flex:none;width:18px;height:18px;accent-color:#7536c8}
+@media(max-width:480px){.zcard-request .zcard-form__next{flex:1 1 155px}}

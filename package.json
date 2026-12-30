@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-   "engines": {
+  "engines": {
     "node": "24.x"
   },
   "scripts": {
@@ -15,6 +15,7 @@
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
     "@types/react-router-dom": "^5.3.3",
+    "@xyflow/react": "^13.1.0",
     "axios": "^1.18.1",
     "qrcode.react": "^4.2.0",
     "react": "^19.2.7",

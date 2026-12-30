@@ -55,7 +55,7 @@ interface CancelPurchaseResponse {
 
 const COMPRADOR_TOKEN_KEY = "@atletica-ti-client:token";
 
-export function useCompradorPurchases() {
+export function useCompradorPurchases(page=1) {
   const [purchases, setPurchases] = useState<CompradorPurchase[]>([]);
 
   const [purchase, setPurchase] = useState<CompradorPurchase | null>(null);
@@ -67,7 +67,7 @@ export function useCompradorPurchases() {
   const [error, setError] = useState<string | null>(null);
 
   function getToken() {
-    const token = localStorage.getItem(COMPRADOR_TOKEN_KEY);
+    const token = sessionStorage.getItem(COMPRADOR_TOKEN_KEY);
 
     if (!token) {
       throw new Error("Comprador não autenticado.");
@@ -114,7 +114,7 @@ export function useCompradorPurchases() {
 
       const response = await api.get<PurchasesResponse>(
         "/comprador/store/purchases",
-        {
+        {params:{page},
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -136,7 +136,7 @@ export function useCompradorPurchases() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [page]);
 
   /*
    * BUSCA UM PEDIDO

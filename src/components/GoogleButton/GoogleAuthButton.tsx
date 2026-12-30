@@ -93,9 +93,9 @@ export function GoogleAuthButton() {
           );
 
           if (response.data.flow === "LOGIN") {
-            localStorage.setItem(TOKEN_KEY, response.data.token);
+            sessionStorage.setItem(TOKEN_KEY, response.data.token);
 
-            localStorage.setItem(
+            sessionStorage.setItem(
               USER_KEY,
               JSON.stringify(response.data.comprador),
             );
@@ -107,7 +107,7 @@ export function GoogleAuthButton() {
             return;
           }
 
-          localStorage.setItem(REGISTER_TOKEN_KEY, response.data.registerToken);
+          sessionStorage.setItem(REGISTER_TOKEN_KEY, response.data.registerToken);
 
           navigate("/completar-cadastro", {
             state: {
@@ -115,7 +115,7 @@ export function GoogleAuthButton() {
             },
           });
         } catch (error) {
-          console.error("Erro no login Google:", error);
+          console.warn("Falha na autenticação Google.");
         }
       },
     });

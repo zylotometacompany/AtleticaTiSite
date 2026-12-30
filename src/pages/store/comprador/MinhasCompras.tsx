@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { MyCards } from '../../Account'
+import { useEffect,useState } from "react";
 
 import {
   FiCheckCircle,
@@ -52,11 +53,13 @@ function getStatusLabel(status: string) {
     case "CANCELADA":
       return "Pedido cancelado";
 
+    case "REEMBOLSADA":return "Pagamento estornado";
+    case "PAGAMENTO_REJEITADO":
     case "FALHA":
       return "Pagamento recusado";
 
     default:
-      return status;
+      return "Aguardando atualização";
   }
 }
 
@@ -88,6 +91,7 @@ function getTotalItems(
 
 export default function MinhasCompras() {
   const navigate = useNavigate();
+  const [page,setPage]=useState(1);
 
   const {
     purchases,
@@ -96,7 +100,7 @@ export default function MinhasCompras() {
     isLoading,
     isCancelling,
     error,
-  } = useCompradorPurchases();
+  } = useCompradorPurchases(page);
 
   useEffect(() => {
     loadPurchases().catch(() => {
@@ -127,7 +131,7 @@ export default function MinhasCompras() {
   }
 
   const totalSpent = purchases
-    .filter((purchase) => purchase.status !== "CANCELADA")
+    .filter((purchase) => !["CANCELADA","REEMBOLSADA","PAGAMENTO_REJEITADO"].includes(purchase.status))
     .reduce((total, purchase) => total + Number(purchase.total), 0);
 
   if (isLoading) {
@@ -176,6 +180,8 @@ export default function MinhasCompras() {
         </div>
       </header>
 
+
+
       {error && (
         <div className="purchases-error" role="alert">
           <strong>Não foi possível concluir a operação.</strong>
@@ -202,6 +208,12 @@ export default function MinhasCompras() {
         </article>
       </div>
 
+      <MyCards embedded />
+      {(page>1||purchases.length===30)&&<nav className="buyer-pages" aria-label="Paginação">
+        <button disabled={page===1} onClick={()=>setPage(page-1)}>Anterior</button>
+        <span>Página {page}</span>
+        <button disabled={!(purchases.length===30)} onClick={()=>setPage(page+1)}>Próxima</button>
+      </nav>}
       <div className="purchases-list">
         {purchases.length === 0 ? (
           <div className="purchases-empty">
@@ -249,7 +261,7 @@ export default function MinhasCompras() {
                     <span
                       className={`purchase-status ${purchase.status.toLowerCase()}`}
                     >
-                      {getStatusLabel(purchase.status)}
+                      {purchase.mercadoPagoStatusDetail==="REVIEW_LATE_PAYMENT"?"Pagamento em revisão":getStatusLabel(purchase.status)}
                     </span>
 
                     <strong>{formatCurrency(Number(purchase.total))}</strong>
@@ -305,7 +317,7 @@ export default function MinhasCompras() {
                   <div>
                     <span>Status</span>
 
-                    <strong>{getStatusLabel(purchase.status)}</strong>
+                    <strong>{purchase.mercadoPagoStatusDetail==="REVIEW_LATE_PAYMENT"?"Pagamento em revisão":getStatusLabel(purchase.status)}</strong>
                   </div>
 
                   <div>

@@ -1,3 +1,8 @@
+import {usePlans} from '../zCardRequest/Offers'
+import {useBoard} from "../Team"
+import {Upcoming,type Item,type Palette} from "../Events/Events";
+import {slug} from "../../service/tenant";
+import {api} from "../../service/api";
 import {
   FiActivity,
   FiArrowDown,
@@ -25,9 +30,9 @@ import zylotoLogo from "../../assets/zandorinha.logo.png";
 import skylogo from "../../assets/skylogo-removebg-preview.png";
 import smokeLogo from "../../assets/smoke-removebg-preview.png";
 import coposLogo from "../../assets/copos-removebg-preview.png";
-import kairon from "../../assets/kairon-removed.png";
-import pablo from "../../assets/pablo-removebg-preview.png";
-import araujo from "../../assets/ana.png"
+
+
+
 import "./Home.css";
 import "./Home.carousel.css";
 import "./Home.sections.css";
@@ -74,23 +79,7 @@ const partners = [
   },
 ];
 
-const boardMembers = [
-  {
-    name: "Kairon",
-    role: "Presidência",
-    photo: kairon,
-  },
-  {
-    name: "Pablo",
-    role: "Vice-presidência",
-    photo: pablo,
-  },
-  {
-    name: "Ana",
-    role: "Diretoria de Eventos",
-     photo: araujo,
-  },
-];
+
 
 const slides = [
   {
@@ -109,7 +98,15 @@ const slides = [
 
 type SlideId = (typeof slides)[number]["id"];
 
+type PublicSite={atletica:{name:string};config?:Palette & {title:string;subtitle:string;description:string};events:Item[]}
 export default function Home() {
+  const {plans}=usePlans()
+  const [site,show]=useState<PublicSite>()
+  useEffect(()=>{
+    const controller=new AbortController()
+    api.get('/site/public/'+slug,{signal:controller.signal}).then(r=>show(r.data)).catch(()=>{})
+    return ()=>controller.abort()
+  },[])
   const transitionNavigate = useViewTransitionNavigate();
 
   const [activeSlide, setActiveSlide] = useState(0);
@@ -189,7 +186,7 @@ export default function Home() {
 
           <div className="home-main-carousel__viewport" key={activeSlideId}>
             {activeSlideId === "inicio" && (
-              <HeroMainSlide onNavigate={handleNavigation} />
+              <HeroMainSlide site={site} onNavigate={handleNavigation} />
             )}
 
             {activeSlideId === "parceiros" && (
@@ -237,6 +234,7 @@ export default function Home() {
         </button>
       </section>
 
+      <Upcoming items={site?.events??[]} theme={site?.config}/>
       <section className="home-partners-strip" id="experiencia">
         <div className="home-partners-strip__heading">
           <span>Parceiros oficiais</span>
@@ -301,17 +299,17 @@ export default function Home() {
               <div className="zcard-benefit">
                 <FiGift />
                 <div>
-                  <strong>Descontos exclusivos</strong>
-                  <span>Condições especiais com parceiros da Atlética.</span>
+                  <strong>{plans?.[0]?.name??"Planos ZCard"}</strong>
+                  <span>{plans?.[0]?.description??"Consulte as opções disponíveis."}</span>
                 </div>
               </div>
 
               <div className="zcard-benefit">
                 <FiZap />
                 <div>
-                  <strong>Acesso a experiências</strong>
+                  <strong>Benefícios do plano</strong>
                   <span>
-                    Prioridade em eventos, ações e ativações especiais.
+                    {plans?.[0]?.benefits[0]??"Confira as condições antes de solicitar."}
                   </span>
                 </div>
               </div>
@@ -321,7 +319,7 @@ export default function Home() {
                 <div>
                   <strong>Identidade digital</strong>
                   <span>
-                    Perfil, categoria e benefícios reunidos em um só lugar.
+                    No ZCard Connect, informe o código do caixa, autentique com sua chave de acesso e confirme sua identidade presencialmente.
                   </span>
                 </div>
               </div>
@@ -330,7 +328,7 @@ export default function Home() {
                 <FiShield />
                 <div>
                   <strong>Validação segura</strong>
-                  <span>QR Code individual para identificação e acesso.</span>
+                  <span>Análise documental e ativação pessoal.</span>
                 </div>
               </div>
             </div>
@@ -371,7 +369,7 @@ export default function Home() {
                     </div>
                   </div>
 
-                  <span className="zcard__badge">PREMIUM</span>
+                  <span className="zcard__badge">ZCARD</span>
                 </div>
 
                 <div className="zcard__chip">
@@ -382,34 +380,24 @@ export default function Home() {
 
                 <div className="zcard__member">
                   <span>Membro</span>
-                  <strong>SEU NOME AQUI</strong>
+                  <strong>SEU NOME · EXEMPLO</strong>
                 </div>
 
                 <div className="zcard__bottom">
                   <div>
                     <span>Validade</span>
-                    <strong>12/26</strong>
+                    <strong>Conforme o plano</strong>
                   </div>
 
-                  <div className="zcard__qr">
-                    <QRCodeSVG
-                      value={`${window.location.origin}/zcardinfo`}
-                      size={64}
-                      bgColor="#ffffff"
-                      fgColor="#24102f"
-                      level="H"
-                      includeMargin={false}
-                      title="Conhecer o ZCard"
-                    />
-                  </div>
+                  <FiZap aria-hidden="true" />
                 </div>
               </article>
 
               <div className="zcard-floating-benefit zcard-floating-benefit--discount">
                 <FiGift />
                 <div>
-                  <span>Benefício ativo</span>
-                  <strong>Descontos exclusivos</strong>
+                  <span>Associação</span>
+                  <strong>{plans?.[0]?.name??"Planos ZCard"}</strong>
                 </div>
               </div>
 
@@ -417,7 +405,7 @@ export default function Home() {
                 <FiZap />
                 <div>
                   <span>Acesso digital</span>
-                  <strong>QR individual</strong>
+                  <strong>Carteirinha</strong>
                 </div>
               </div>
             </div>
@@ -430,7 +418,7 @@ export default function Home() {
 
 type NavigateFunction = (path: string) => void;
 
-function HeroMainSlide({ onNavigate }: { onNavigate: NavigateFunction }) {
+function HeroMainSlide({ site,onNavigate }: {site?:PublicSite; onNavigate: NavigateFunction }) {
   return (
     <div className="home-hero__container home-main-slide">
       <div className="home-hero__content">
@@ -439,20 +427,20 @@ function HeroMainSlide({ onNavigate }: { onNavigate: NavigateFunction }) {
             <FiActivity />
           </span>
 
-          <span>Atlética oficial dos cursos de tecnologia</span>
+          <span>{site?.atletica.name||"Atlética"}</span>
         </div>
 
         <h1 className="home-hero__title">
-          A tecnologia nos conecta.
-          <span>A Atlética nos representa.</span>
+          {site?.config?.title||"A tecnologia nos conecta."}
+          <span>{site?.config?.subtitle||"A Atlética nos representa."}</span>
         </h1>
 
         <p className="home-hero__description">
-          Esporte, eventos e experiências para conectar os estudantes de
-          tecnologia da Universidade de Mogi das Cruzes.
+          {site?.config?.description||"Esporte, eventos e experiências para conectar estudantes."}
         </p>
 
         <div className="home-hero__actions">
+          <button type="button" onClick={()=>onNavigate("/vagas")}>Processo seletivo</button>
           <button
             type="button"
             className="home-button home-button--primary"
@@ -561,7 +549,7 @@ function HeroMainSlide({ onNavigate }: { onNavigate: NavigateFunction }) {
               <div className="event-ticket__bottom">
                 <div className="event-ticket__code">
                   <span>Código do evento</span>
-                  <strong>ATI-UMC-2026</strong>
+                  <strong>MODELO</strong>
                 </div>
 
                 <div className="event-ticket__barcode" aria-hidden="true">
@@ -717,6 +705,7 @@ function PartnersMainSlide({ }: { onNavigate: NavigateFunction }) {
 }
 
 function BoardMainSlide({ onNavigate }: { onNavigate: NavigateFunction }) {
+  const boardMembers=useBoard()
   return (
     <div className="home-hero__container home-main-slide">
       <div className="home-hero__content home-main-slide__copy">
@@ -761,17 +750,18 @@ function BoardMainSlide({ onNavigate }: { onNavigate: NavigateFunction }) {
       <div className="home-main-slide__visual">
         <div className="board-panel">
           <div className="board-panel__header">
-            <span>Gestão 2026</span>
+            <span>Gestão atual</span>
             <strong>Diretoria da Atlética</strong>
           </div>
 
           <div className="board-panel__grid">
+            {!boardMembers.length&&<p>Diretoria ainda não disponível.</p>}
             {boardMembers.map((member, index) => (
               <article
                 className={
                   index === 0 ? "board-item board-item--featured" : "board-item"
                 }
-                key={member.name}
+                key={member.id}
               >
                 <div className="board-item__avatar">
                   {member.photo ? (

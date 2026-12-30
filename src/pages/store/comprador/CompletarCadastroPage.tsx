@@ -1,3 +1,4 @@
+import {safeReturn,slug} from "../../../service/tenant";
 // src/pages/store/comprador/CompletarCadastro.tsx
 
 import { useMemo, useState, type FormEvent } from "react";
@@ -66,13 +67,13 @@ export default function CompletarCadastroPage() {
 
   const state = location.state as LocationState | null;
 
-  const storedGoogleUser = localStorage.getItem(GOOGLE_REGISTER_USER_KEY);
+  const storedGoogleUser = sessionStorage.getItem(GOOGLE_REGISTER_USER_KEY);
 
   const googleUser: GoogleUser | null =
     state?.googleUser ??
     (storedGoogleUser ? JSON.parse(storedGoogleUser) : null);
 
-  const from = state?.from ?? "/minha-conta/compras";
+  const from = safeReturn(state?.from ?? sessionStorage.getItem("resume:"+slug));
 
   const [cpf, setCpf] = useState("");
 
@@ -126,7 +127,7 @@ export default function CompletarCadastroPage() {
     try {
       setLocalError(null);
 
-      const registerToken = localStorage.getItem(GOOGLE_REGISTER_TOKEN_KEY);
+      const registerToken = sessionStorage.getItem(GOOGLE_REGISTER_TOKEN_KEY);
 
       if (!registerToken || !googleUser) {
         throw new Error(
@@ -191,9 +192,9 @@ export default function CompletarCadastroPage() {
   }
 
   function handleBack() {
-    localStorage.removeItem(GOOGLE_REGISTER_TOKEN_KEY);
+    sessionStorage.removeItem(GOOGLE_REGISTER_TOKEN_KEY);
 
-    localStorage.removeItem(GOOGLE_REGISTER_USER_KEY);
+    sessionStorage.removeItem(GOOGLE_REGISTER_USER_KEY);
 
     navigate("/register");
   }
@@ -290,7 +291,7 @@ export default function CompletarCadastroPage() {
               </div>
             </div>
 
-            <form className="buyer-auth-form" onSubmit={handleSubmit}>
+            <form aria-busy={isRegistering} className="buyer-auth-form" onSubmit={handleSubmit}>
               {googleUser && (
                 <div className="buyer-google-profile">
                   {googleUser.picture ? (

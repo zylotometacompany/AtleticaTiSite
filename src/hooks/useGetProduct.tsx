@@ -1,3 +1,4 @@
+import {slug} from "../service/tenant";
 import {
   useCallback,
   useEffect,
@@ -7,6 +8,7 @@ import { api } from "../service/api";
 
 
 export type ProductSize =
+  | "PP" | "XGG"
   | "P"
   | "M"
   | "G"
@@ -36,6 +38,7 @@ export interface Product {
 }
 
 interface StoreResponse {
+  hasNext: boolean;
   atletica: {
     id: string;
     name: string;
@@ -45,7 +48,8 @@ interface StoreResponse {
   products: Product[];
 }
 
-export function useGetProducts() {
+export function useGetProducts(page=1) {
+  const [hasNext,setHasNext] = useState(false);
   const [products, setProducts] =
     useState<Product[]>([]);
 
@@ -68,11 +72,12 @@ export function useGetProducts() {
 
         const response =
           await api.get<StoreResponse>(
-            "/store/tiumcatletica/products",
+            `/store/${slug}/products`,{params:{page}},
           );
 
-        console.log(response.data);
 
+
+        setHasNext(response.data.hasNext);
         setProducts(
           response.data.products,
         );
@@ -96,7 +101,7 @@ export function useGetProducts() {
       } finally {
         setIsLoading(false);
       }
-    }, []);
+    }, [page]);
 
   useEffect(() => {
     getProducts();
@@ -104,6 +109,7 @@ export function useGetProducts() {
 
   return {
     products,
+    hasNext,
     atletica,
     isLoading,
     error,

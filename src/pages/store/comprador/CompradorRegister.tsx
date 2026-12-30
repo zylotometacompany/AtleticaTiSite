@@ -1,3 +1,4 @@
+import {safeReturn,slug} from "../../../service/tenant";
 import {
   useEffect,
   useRef,
@@ -115,9 +116,7 @@ export default function CompradorRegisterPage() {
       | LocationState
       | null;
 
-  const from =
-    state?.from ??
-    "/minha-conta/compras";
+  const from = safeReturn(state?.from ?? sessionStorage.getItem("resume:"+slug));
 
   /*
    * ========================================
@@ -153,12 +152,12 @@ export default function CompradorRegisterPage() {
         response.data.flow ===
         "LOGIN"
       ) {
-        localStorage.setItem(
+        sessionStorage.setItem(
           COMPRADOR_TOKEN_KEY,
           response.data.token,
         );
 
-        localStorage.setItem(
+        sessionStorage.setItem(
           COMPRADOR_USER_KEY,
           JSON.stringify(
             response.data
@@ -184,13 +183,13 @@ export default function CompradorRegisterPage() {
        * E IDENTIDADE GOOGLE
        * ========================================
        */
-      localStorage.setItem(
+      sessionStorage.setItem(
         GOOGLE_REGISTER_TOKEN_KEY,
         response.data
           .registerToken,
       );
 
-      localStorage.setItem(
+      sessionStorage.setItem(
         GOOGLE_REGISTER_USER_KEY,
         JSON.stringify(
           response.data

@@ -132,9 +132,9 @@ export function useCreateZCardRequest() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function createRequest(
-    slug: "tiumcatletica",
+    slug: string,
 
-    data: ZCardRequestData,
+    data: ZCardRequestData, offerId:string,
   ) {
     try {
       setIsSubmitting(true);
@@ -167,6 +167,7 @@ export function useCreateZCardRequest() {
 
       requestData.append("semestre", data.semester);
 
+      requestData.append("offerId",offerId);
       requestData.append("plan", data.plan);
 
       /*

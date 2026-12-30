@@ -1,3 +1,4 @@
+import {useBoard} from "../../pages/Team"
 import { useEffect, useState } from "react";
 import {
   FiArrowLeft,
@@ -21,11 +22,7 @@ const partners = [
   { name: "Parceiro 04", category: "Comunidade", initials: "P4" },
 ];
 
-const boardMembers = [
-  { name: "Nome do Presidente", role: "Presidência", initials: "NP" },
-  { name: "Nome do Vice", role: "Vice-presidência", initials: "NV" },
-  { name: "Nome do Diretor", role: "Diretoria de Eventos", initials: "ND" },
-];
+
 
 interface HomeShowcaseCarouselProps {
   onNavigate: (path: string) => void;
@@ -235,9 +232,10 @@ function PartnersSlide({ onNavigate }: HomeShowcaseCarouselProps) {
 }
 
 function BoardSlide({ onNavigate }: HomeShowcaseCarouselProps) {
+  const boardMembers=useBoard()
   return (
     <article className="showcase-card showcase-card--board">
-      <CardHeader subtitle="Gestão 2026" />
+      <CardHeader subtitle="Gestão atual" />
 
       <div className="board-slide">
         <div className="showcase-heading">
@@ -247,9 +245,10 @@ function BoardSlide({ onNavigate }: HomeShowcaseCarouselProps) {
         </div>
 
         <div className="board-slide__grid">
-          {boardMembers.map((member, index) => (
-            <article className={index === 0 ? "board-card board-card--featured" : "board-card"} key={member.name}>
-              <div className="board-card__avatar">{member.initials}</div>
+          {!boardMembers.length&&<p>Diretoria ainda não disponível.</p>}
+            {boardMembers.map((member, index) => (
+            <article className={index === 0 ? "board-card board-card--featured" : "board-card"} key={member.id}>
+              <div className="board-card__avatar">{member.photo?<img style={{width:"100%",height:"100%",objectFit:"cover"}} src={member.photo} alt=""/>:member.initials}</div>
               <div>
                 <span>{member.role}</span>
                 <strong>{member.name}</strong>

@@ -670,3 +670,13 @@
     width: 100%;
   }
 }
+
+.buyer-pages{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px auto;font:650 .9rem Inter,system-ui;color:#442969}
+.buyer-pages button{cursor:pointer;background:#f2eaff;border:1px solid #e0d0fa;color:#5923ae;font:inherit;border-radius:12px;min-height:44px;padding:10px 14px}
+.buyer-pages button:disabled{opacity:.55;cursor:default}
+.buyer-pages button:enabled:hover{color:white;background:#5923ae}
+.purchase-item-main,.purchase-item-main>div,.purchase-status-area{min-width:0;overflow-wrap:anywhere}
+.purchase-status{white-space:normal}
+.purchase-status.pagamento_rejeitado,.purchase-status.falha{color:#932543;background:#ffebf0}
+.purchase-status.reembolsada{color:#564a62;background:#f1edf8}
+@media(max-width:640px){.purchase-card-footer,.purchase-actions,.purchase-item-row,.purchase-item-meta{flex-wrap:wrap;gap:12px}.purchase-actions button{width:100%;min-height:44px}.buyer-pages{gap:7px;font-size:.82rem}}

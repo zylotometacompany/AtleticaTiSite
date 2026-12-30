@@ -1,5 +1,5 @@
 import { FiUser } from "react-icons/fi";
-import { QRCodeSVG } from "qrcode.react";
+
 
 import logo from "../../assets/logo.jpg";
 
@@ -8,23 +8,25 @@ import "./zCardPreview.css";
 type ZCardPlan = "MENSAL" | "SEMESTRAL";
 
 interface ZCardPreviewProps {
+  issued?: {code:string; validity:string; badge:string};
   name?: string;
   course?: string;
   rgm?: string;
   semester?: string;
-  plan?: ZCardPlan;
+  initialBadge?:string|null; plan?: ZCardPlan;
   photoUrl?: string;
 }
 
 export default function ZCardPreview({
+  issued,
   name = "",
   course = "",
   rgm = "",
   semester = "",
-  plan = "MENSAL",
+  initialBadge,
   photoUrl = "",
 }: ZCardPreviewProps) {
-  const badge = plan === "SEMESTRAL" ? "PREMIUM" : "BRONZE";
+  const badge = initialBadge??"BRONZE";
 
   return (
     <article className="zcard-card">
@@ -43,7 +45,7 @@ export default function ZCardPreview({
           </div>
         </div>
 
-        <span className="zcard-card__badge">{badge}</span>
+        <span className="zcard-card__badge">{issued?.badge ?? badge}</span>
       </header>
 
       <section className="zcard-card__body">
@@ -71,26 +73,16 @@ export default function ZCardPreview({
         <div className="zcard-card__data">
           <div>
             <span>RGM</span>
-            <strong>{rgm || "00000000"}</strong>
+            <strong>{rgm || "—"}</strong>
           </div>
 
           <div>
             <span>Validade</span>
-            <strong>12/2026</strong>
+            <strong>{issued?.validity ?? "—"}</strong>
           </div>
         </div>
 
-        <div className="zcard-card__qr">
-          <QRCodeSVG
-            value={`zcard:${rgm || "preview"}`}
-            size={62}
-            bgColor="#ffffff"
-            fgColor="#24102f"
-            level="H"
-            includeMargin={false}
-            title="QR Code do ZCard"
-          />
-        </div>
+        {issued ? <strong>{issued.code}</strong> : <strong>ZCard Connect</strong>}
       </footer>
     </article>
   );

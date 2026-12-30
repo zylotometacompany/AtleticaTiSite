@@ -1,10 +1,11 @@
+import {slug} from "../service/tenant";
 import { useCallback, useState } from "react";
 
 import { api } from "../service/api";
 
 export interface CheckoutItem {
   productId: string;
-  variantId: string;
+  variantId: string; expectedPrice?:number;
   quantity: number;
 }
 
@@ -91,7 +92,7 @@ export function useCreateCheckout() {
        * TOKEN DO COMPRADOR
        */
 
-      const token = localStorage.getItem(COMPRADOR_TOKEN_KEY);
+      const token = sessionStorage.getItem(COMPRADOR_TOKEN_KEY);
 
       if (!token) {
         throw new Error(
@@ -103,8 +104,13 @@ export function useCreateCheckout() {
        * CRIA CHECKOUT
        */
 
+      const key="attempt:"+slug;
+      const fingerprint=JSON.stringify(payload.items);
+      const last=JSON.parse(sessionStorage.getItem(key)||"null");
+      const attempt=last?.fingerprint===fingerprint?last:{fingerprint,id:crypto.randomUUID()};
+      sessionStorage.setItem(key,JSON.stringify(attempt));
       const response = await api.post<CreateCheckoutResponse>(
-        "/public/store/tiumcatletica/checkout",
+        `/public/store/${slug}/checkout`,
 
         {
           items: payload.items,
@@ -112,11 +118,13 @@ export function useCreateCheckout() {
 
         {
           headers: {
+            "Idempotency-Key":attempt.id,
             Authorization: `Bearer ${token}`,
           },
         },
       );
 
+      sessionStorage.removeItem(key);
       return response.data;
     } catch (error: unknown) {
       let message = "Não foi possível iniciar o pagamento.";
@@ -130,6 +138,7 @@ export function useCreateCheckout() {
         };
 
         const status = requestError.response?.status;
+        if(status)sessionStorage.removeItem("attempt:"+slug);
 
         const responseData = requestError.response?.data;
 
@@ -151,9 +160,9 @@ export function useCreateCheckout() {
          * TOKEN INVÁLIDO
          * OU EXPIRADO
          */
-          localStorage.removeItem(COMPRADOR_TOKEN_KEY);
+          sessionStorage.removeItem(COMPRADOR_TOKEN_KEY);
 
-          localStorage.removeItem(COMPRADOR_USER_KEY);
+          sessionStorage.removeItem(COMPRADOR_USER_KEY);
 
           message =
             responseData?.message ??

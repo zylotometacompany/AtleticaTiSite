@@ -5,7 +5,7 @@ const COMPRADOR_TOKEN_KEY = "@atletica-ti-client:token";
 export function CompradorProtectedRoute() {
   const location = useLocation();
 
-  const token = localStorage.getItem(COMPRADOR_TOKEN_KEY);
+  const token = sessionStorage.getItem(COMPRADOR_TOKEN_KEY);
 
   if (!token) {
     return (

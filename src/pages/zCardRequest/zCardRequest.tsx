@@ -1,3 +1,4 @@
+import {Terms,type Offer} from './Offers'
 import {
   FiArrowLeft,
   FiArrowRight,
@@ -49,7 +50,7 @@ const courses = [
   },
 ];
 
-const ZCARD_ATLETICA_SLUG = "tiumcatletica";
+import {slug as ZCARD_ATLETICA_SLUG} from "../../service/tenant";
 
 const fieldsByStep: Record<1 | 2 | 3, (keyof ZCardRequestData)[]> = {
   1: ["name", "cpf", "rgm", "email", "whatsapp"],
@@ -128,22 +129,14 @@ function DocumentUpload({
   );
 }
 
-export default function ZCardRequest() {
+export default function ZCardRequest({offers}:{offers:Offer[]}) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
   const [submitted, setSubmitted] = useState(false);
 
   const [photoPreview, setPhotoPreview] = useState("");
 
-  useEffect(()=>{
-    const loadTeste = async () => {
-            await api.get("/cors-test")
-  .then(response => console.log(response.data))
-  .catch(error => console.log(error));
-    }
 
-    loadTeste()
-  },[])
   const {
     createRequest,
     response,
@@ -174,7 +167,7 @@ export default function ZCardRequest() {
       course: "",
       semester: "",
 
-      plan: "MENSAL",
+      plan: new URLSearchParams(location.search).get("plano")==="SEMESTRAL"?"SEMESTRAL":"MENSAL",
 
       photo: undefined,
       studentCard: undefined,
@@ -183,6 +176,12 @@ export default function ZCardRequest() {
     },
   });
 
+  useEffect(()=>{
+    api.get("/comprador/auth/me").then(({data:{comprador:b}})=>{
+      setValue("name",b.name); setValue("email",b.email); setValue("cpf",formatCpf(b.cpf))
+      setValue("rgm",b.rgm); setValue("whatsapp",formatWhatsapp(b.phone||""))
+    }).catch(()=>toast.error("Não foi possível consultar seu cadastro."))
+  },[setValue])
   const formData = useWatch({
     control,
   });
@@ -265,7 +264,7 @@ export default function ZCardRequest() {
 
  async function submitZCard(data: ZCardRequestData) {
   try {
-    await createRequest(ZCARD_ATLETICA_SLUG, data);
+    await createRequest(ZCARD_ATLETICA_SLUG, data, offers.find(o=>o.plan===data.plan)!.id);
 
     setSubmitted(true);
     reset();
@@ -387,7 +386,7 @@ export default function ZCardRequest() {
                   <span>Nome completo</span>
 
                   <input
-                    {...register("name")}
+                    readOnly {...register("name")}
                     placeholder="Como aparecerá no ZCard"
                     aria-invalid={Boolean(errors.name)}
                   />
@@ -403,7 +402,7 @@ export default function ZCardRequest() {
                   <span>CPF</span>
 
                   <input
-                    {...register("cpf")}
+                    readOnly {...register("cpf")}
                     value={formData.cpf ?? ""}
                     onChange={(event) =>
                       setValue("cpf", formatCpf(event.target.value), {
@@ -428,7 +427,7 @@ export default function ZCardRequest() {
                   <span>RGM</span>
 
                   <input
-                    {...register("rgm")}
+                    readOnly {...register("rgm")}
                     inputMode="numeric"
                     placeholder="Registro do aluno"
                     aria-invalid={Boolean(errors.rgm)}
@@ -446,7 +445,7 @@ export default function ZCardRequest() {
 
                   <input
                     type="email"
-                    {...register("email")}
+                    readOnly {...register("email")}
                     placeholder="nome@email.com"
                     aria-invalid={Boolean(errors.email)}
                   />
@@ -576,52 +575,7 @@ export default function ZCardRequest() {
 
             {step === 3 && (
               <>
-                <div className="zcard-plans">
-                  <button
-                    type="button"
-                    className={
-                      formData.plan === "MENSAL"
-                        ? "zcard-plan zcard-plan--active"
-                        : "zcard-plan"
-                    }
-                    onClick={() =>
-                      setValue("plan", "MENSAL", {
-                        shouldDirty: true,
-                        shouldTouch: true,
-                        shouldValidate: true,
-                      })
-                    }
-                  >
-                    <span>Plano mensal</span>
-
-                    <strong>Mensal</strong>
-
-                    <small>Renovação a cada mês</small>
-                  </button>
-
-                  <button
-                    type="button"
-                    className={
-                      formData.plan === "SEMESTRAL"
-                        ? "zcard-plan zcard-plan--active"
-                        : "zcard-plan"
-                    }
-                    onClick={() =>
-                      setValue("plan", "SEMESTRAL", {
-                        shouldDirty: true,
-                        shouldTouch: true,
-                        shouldValidate: true,
-                      })
-                    }
-                  >
-                    <span>Mais vantajoso</span>
-
-                    <strong>Semestral</strong>
-
-                    <small>Benefícios por todo o semestre</small>
-                  </button>
-                </div>
-
+                <div className="zcard-plans">{offers.map(o=><button type="button" key={o.id} className={formData.plan===o.plan?'zcard-plan zcard-plan--active':'zcard-plan'} onClick={()=>setValue('plan',o.plan,{shouldValidate:true})}><Terms offer={o}/></button>)}</div>
                 {errors.plan && (
                   <small className="zcard-field__error">
                     {errors.plan.message}
@@ -657,7 +611,7 @@ export default function ZCardRequest() {
                     <span>Plano</span>
 
                     <strong>
-                      {formData.plan === "MENSAL" ? "Mensal" : "Semestral"}
+                      {offers.find(o=>o.plan===formData.plan)?.name}
                     </strong>
                   </div>
 
@@ -751,7 +705,7 @@ export default function ZCardRequest() {
             course={formData.course}
             semester={formData.semester}
             rgm={formData.rgm}
-            plan={formData.plan}
+            initialBadge={offers.find(o=>o.plan===formData.plan)?.initialBadge}
             photoUrl={photoPreview}
           />
         </aside>

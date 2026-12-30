@@ -23,7 +23,7 @@ import {
 import { useCartStore } from "../../store/useCartStore";
 
 import logo from "../../assets/logo.jpg";
-const ATLETICA_SLUG = "atletica-ti";
+import {slug as ATLETICA_SLUG} from "../../service/tenant";
 
 interface ProductCardProps {
   product: Product;
@@ -173,7 +173,8 @@ function ProductCard({ product, onOpenCart }: ProductCardProps) {
 
         {!isSoldOut && (
           <div className="store-product-size-section">
-            <span className="store-product-size-label">Escolha o tamanho</span>
+            <span className="store-product-size-label">{availableVariants.length?'Escolha o tamanho':'Tamanhos esgotados'}</span>
+            {selectedSize&&<small aria-live="polite">{availableVariants.find(v=>v.size===selectedSize)?.stock??0} disponíveis em {selectedSize}</small>}
 
             <div className="store-product-sizes">
               {product.variants.map((variant) => {
@@ -186,6 +187,9 @@ function ProductCard({ product, onOpenCart }: ProductCardProps) {
                     key={variant.id}
                     type="button"
                     disabled={isUnavailable}
+                    aria-pressed={isSelected}
+                    aria-label={variant.size+' · '+(isUnavailable?'Esgotado':variant.stock+' disponíveis')}
+                    title={isUnavailable?'Esgotado':variant.stock+' disponíveis'}
                     className={[
                       "store-product-size",
 
@@ -506,7 +510,8 @@ export function ProductsPage() {
 
   const items = useCartStore((state) => state.items);
 
-  const { products, isLoading, error, refetch } = useGetProducts();
+  const [page,setPage]=useState(1);
+  const { products, hasNext, atletica, isLoading, error, refetch } = useGetProducts(page);
 
   const totalItems = useMemo(
     () => items.reduce((total, item) => total + item.quantity, 0),
@@ -545,7 +550,7 @@ export function ProductsPage() {
             <h1>
               Vista a
               <br />
-              <em>tecnologia.</em>
+              <em>{atletica?.name}</em>
             </h1>
 
             <p>
@@ -619,6 +624,11 @@ export function ProductsPage() {
           )}
         </section>
 
+        {(page>1||hasNext)&&<nav className="buyer-pages" aria-label="Paginação">
+        <button disabled={page===1} onClick={()=>setPage(page-1)}>Anterior</button>
+        <span>Página {page}</span>
+        <button disabled={!(hasNext)} onClick={()=>setPage(page+1)}>Próxima</button>
+      </nav>}
         <section className="store-benefits">
           <article>
             <span>01</span>
@@ -646,7 +656,7 @@ export function ProductsPage() {
             <div>
               <h3>Produtos oficiais</h3>
 
-              <p>Peças desenvolvidas para representar a comunidade de T.I.</p>
+              <p>Peças desenvolvidas para a comunidade universitária.</p>
             </div>
           </article>
         </section>

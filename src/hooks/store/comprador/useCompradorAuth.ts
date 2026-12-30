@@ -12,6 +12,7 @@ interface GoogleLoginPayload {
 }
 
 export interface Comprador {
+  picture?: string | null;
   id: string;
   name: string;
   email: string;
@@ -78,9 +79,9 @@ export function useCompradorAuth() {
    * SALVA SESSÃO
    */
   const saveSession = useCallback((token: string, comprador: Comprador) => {
-    localStorage.setItem(COMPRADOR_TOKEN_KEY, token);
+    sessionStorage.setItem(COMPRADOR_TOKEN_KEY, token);
 
-    localStorage.setItem(COMPRADOR_USER_KEY, JSON.stringify(comprador));
+    sessionStorage.setItem(COMPRADOR_USER_KEY, JSON.stringify(comprador));
   }, []);
 
   /*
@@ -181,9 +182,9 @@ export function useCompradorAuth() {
            * LIMPA POSSÍVEL
            * CADASTRO GOOGLE ANTIGO
            */
-          localStorage.removeItem(GOOGLE_REGISTER_TOKEN_KEY);
+          sessionStorage.removeItem(GOOGLE_REGISTER_TOKEN_KEY);
 
-          localStorage.removeItem(GOOGLE_REGISTER_USER_KEY);
+          sessionStorage.removeItem(GOOGLE_REGISTER_USER_KEY);
 
           return response.data;
         }
@@ -192,12 +193,12 @@ export function useCompradorAuth() {
          * NÃO EXISTE
          * → CADASTRO PENDENTE
          */
-        localStorage.setItem(
+        sessionStorage.setItem(
           GOOGLE_REGISTER_TOKEN_KEY,
           response.data.registerToken,
         );
 
-        localStorage.setItem(
+        sessionStorage.setItem(
           GOOGLE_REGISTER_USER_KEY,
           JSON.stringify(response.data.googleUser),
         );
@@ -247,7 +248,7 @@ export function useCompradorAuth() {
 
       setError(null);
 
-      const token = localStorage.getItem(COMPRADOR_TOKEN_KEY);
+      const token = sessionStorage.getItem(COMPRADOR_TOKEN_KEY);
 
       if (!token) {
         throw new Error("Comprador não autenticado.");
@@ -263,7 +264,7 @@ export function useCompradorAuth() {
         },
       );
 
-      localStorage.setItem(
+      sessionStorage.setItem(
         COMPRADOR_USER_KEY,
         JSON.stringify(response.data.comprador),
       );
@@ -290,9 +291,9 @@ export function useCompradorAuth() {
           message;
 
         if (requestError.response?.status === 401) {
-          localStorage.removeItem(COMPRADOR_TOKEN_KEY);
+          sessionStorage.removeItem(COMPRADOR_TOKEN_KEY);
 
-          localStorage.removeItem(COMPRADOR_USER_KEY);
+          sessionStorage.removeItem(COMPRADOR_USER_KEY);
         }
       } else if (error instanceof Error) {
         message = error.message;
@@ -310,13 +311,15 @@ export function useCompradorAuth() {
    * LOGOUT
    */
   const logout = useCallback(() => {
-    localStorage.removeItem(COMPRADOR_TOKEN_KEY);
+    const token=sessionStorage.getItem(COMPRADOR_TOKEN_KEY)
+    if(token)void api.post("/comprador/auth/logout",{}, {headers:{Authorization:"Bearer "+token}}).catch(()=>undefined)
+    sessionStorage.removeItem(COMPRADOR_TOKEN_KEY);
 
-    localStorage.removeItem(COMPRADOR_USER_KEY);
+    sessionStorage.removeItem(COMPRADOR_USER_KEY);
 
-    localStorage.removeItem(GOOGLE_REGISTER_TOKEN_KEY);
+    sessionStorage.removeItem(GOOGLE_REGISTER_TOKEN_KEY);
 
-    localStorage.removeItem(GOOGLE_REGISTER_USER_KEY);
+    sessionStorage.removeItem(GOOGLE_REGISTER_USER_KEY);
 
     setError(null);
   }, []);
@@ -325,7 +328,7 @@ export function useCompradorAuth() {
    * COMPRADOR SALVO
    */
   const getStoredComprador = useCallback((): Comprador | null => {
-    const stored = localStorage.getItem(COMPRADOR_USER_KEY);
+    const stored = sessionStorage.getItem(COMPRADOR_USER_KEY);
 
     if (!stored) {
       return null;
@@ -334,7 +337,7 @@ export function useCompradorAuth() {
     try {
       return JSON.parse(stored) as Comprador;
     } catch {
-      localStorage.removeItem(COMPRADOR_USER_KEY);
+      sessionStorage.removeItem(COMPRADOR_USER_KEY);
 
       return null;
     }
@@ -344,14 +347,14 @@ export function useCompradorAuth() {
    * TOKEN EXISTE?
    */
   const isAuthenticated = useCallback(() => {
-    return Boolean(localStorage.getItem(COMPRADOR_TOKEN_KEY));
+    return Boolean(sessionStorage.getItem(COMPRADOR_TOKEN_KEY));
   }, []);
 
   /*
    * TOKEN
    */
   const getToken = useCallback(() => {
-    return localStorage.getItem(COMPRADOR_TOKEN_KEY);
+    return sessionStorage.getItem(COMPRADOR_TOKEN_KEY);
   }, []);
 
   const clearError = useCallback(() => {

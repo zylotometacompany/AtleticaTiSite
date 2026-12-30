@@ -1349,3 +1349,13 @@
     transition-duration: 1ms !important;
   }
 }
+
+.buyer-auth-card,.buyer-auth-field,.buyer-auth-input,.buyer-auth-form,.buyer-auth-form-grid>*,.buyer-google-button{min-width:0;box-sizing:border-box;max-width:100%}
+.buyer-google-button{min-height:44px;margin-inline:auto}
+.buyer-auth-error{overflow-wrap:anywhere;flex-wrap:wrap}
+.buyer-auth-error button{font:inherit;font-weight:750;background:transparent;color:inherit;text-decoration:underline;border:none;cursor:pointer;padding:8px}
+.buyer-auth-input:focus-within{outline:2px solid #7c3aed;outline-offset:2px}
+.buyer-auth-submit:disabled{cursor:wait}
+@media(max-width:620px){.buyer-auth-page{padding-inline:14px}.buyer-auth-layout,.buyer-auth-register-layout{grid-template-columns:minmax(0,1fr);width:100%}.buyer-auth-card{padding:20px 16px}.buyer-auth-input input,.buyer-auth-input select{min-width:0;font-size:16px}.buyer-auth-form-grid{grid-template-columns:minmax(0,1fr)}.buyer-google-profile{overflow-wrap:anywhere;flex-wrap:wrap}.buyer-auth-hero{padding:20px}.buyer-auth-benefits{display:none}}
+
+.buyer-local-access{display:grid;gap:14px;padding:18px 0;border-top:1px solid var(--buyer-border);color:var(--buyer-primary-dark)}

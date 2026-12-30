@@ -1,3 +1,7 @@
+import Team from "./pages/Team";
+import { Profile, MyCards } from "./pages/Account";
+import { Applications } from "./pages/Jobs";
+import Jobs from "./pages/Jobs";
 import { Route, Routes } from "react-router-dom";
 
 import { MainLayout } from "./layout/MainLayout";
@@ -8,7 +12,7 @@ import { CompradorProtectedRoute } from "./routes/CompradorProtectedRoute";
 import Home from "./pages/Home/Home";
 import Events from "./pages/Events/Events";
 import Diretoria from "./pages/Directors/Diretoria";
-import ZCardRequest from "./pages/zCardRequest/zCardRequest";
+import ZCardRequest from "./pages/zCardRequest/CardEntry";
 
 import { ProductsPage } from "./pages/store/Store";
 import { CheckoutPage } from "./pages/store/Checkout/Checkout";
@@ -33,11 +37,14 @@ export default function App() {
        * ========================================
        */}
       <Route element={<MainLayout />}>
+        <Route path="/vagas" element={<Jobs/>}/>
         <Route path="/" element={<Home />} />
 
+        <Route path="/organograma" element={<Team />} />
         <Route path="/diretoria" element={<Diretoria />} />
 
         <Route path="/eventos" element={<Events />} />
+        <Route path="/eventos/:id" element={<Events />} />
 
         <Route path="/zcard" element={<ZCardRequest />} />
 
@@ -66,8 +73,8 @@ export default function App() {
          * RETORNOS DO MERCADO PAGO
          * ========================================
          */}
-        <Route
-          path="/pedido/:publicToken/sucesso"
+        <Route element={<CompradorProtectedRoute/>}>
+        <Route path="/pedido/:publicToken/sucesso"
           element={<PedidoSucessoPage />}
         />
 
@@ -84,7 +91,7 @@ export default function App() {
         <Route
           path="/pedido/:publicToken/comprovante"
           element={<PedidoComprovantePage />}
-        />
+        /></Route>
       </Route>
 
       {/*
@@ -104,6 +111,9 @@ export default function App() {
          * MINHA CONTA
          */}
         <Route element={<CompradorLayout />}>
+          <Route path="/minha-conta/perfil" element={<Profile />} />
+          <Route path="/minha-conta/zcard" element={<MyCards />} />
+          <Route path="/minha-conta/candidaturas" element={<Applications />} />
           <Route path="/minha-conta/compras" element={<MinhasCompras />} />
         </Route>
       </Route>

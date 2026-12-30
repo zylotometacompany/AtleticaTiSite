@@ -130,7 +130,7 @@ export function CheckoutPage() {
         items: cartItems.map((item) => ({
           productId: item.productId,
 
-          variantId: item.variantId,
+          variantId: item.variantId, expectedPrice:item.price,
 
           quantity: item.quantity,
         })),

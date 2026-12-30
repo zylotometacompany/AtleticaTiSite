@@ -1,0 +1,25 @@
+.selection{background:#f8f5fc;color:#24102f;padding:clamp(36px,6vw,84px) max(5vw,calc((100vw - 1160px)/2));min-height:calc(100vh - 96px);font:500 1rem/1.6 Inter,system-ui,sans-serif;overflow-wrap:anywhere}
+.selection-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.selection h1{font-size:clamp(2.5rem,5vw,4.4rem);letter-spacing:-.055em;line-height:1.08;margin:6px 0;font-weight:900}
+.selection h2{font-size:clamp(1.35rem,2.5vw,1.75rem);letter-spacing:-.04em;line-height:1.18;margin:14px 0}
+.selection-heading div>span,.selection small{color:#6326ba;font-size:.78rem;font-weight:800;letter-spacing:.055em;text-transform:uppercase}
+.selection p{white-space:pre-wrap;color:#564861;margin:14px 0}
+.selection-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;align-items:start;margin:30px 0}
+.selection article,.selection .plan-choice,.selection .selection-empty{background:white;border:1px solid #e6dcf0;border-radius:24px;padding:clamp(20px,3vw,32px);min-width:0}
+.selection>article{margin:18px 0}
+.selection button,.selection a{display:inline-flex;align-items:center;text-decoration:none;font:inherit;font-size:.94rem;font-weight:750;border:0;border-radius:30px;background:#291137;color:white;padding:12px 20px;cursor:pointer;min-height:44px;box-sizing:border-box}
+.selection button{margin:6px 8px 6px 0}
+.selection .plan-choice{color:#31154b;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.plan-choice strong{font-size:1.4rem}
+.selection button:hover,.selection a:hover{background:#6526c9;color:white}
+.selection button:disabled{opacity:.6;cursor:wait}
+.selection summary{cursor:pointer;color:#6020c0;font-weight:800;padding:14px 0 4px;border-top:1px solid #ede6f5}
+.selection form{margin-top:20px}
+.selection label{display:block;font-weight:700;margin:14px 0}
+.selection textarea{display:block;box-sizing:border-box;width:100%;min-height:110px;resize:vertical;padding:14px;border:1px solid #cfc2de;background:#fcfaff;color:#24102f;border-radius:14px;margin-top:8px;font:inherit;font-weight:400;font-size:1rem}
+.selection .selection-notice{padding:14px;border-radius:12px;background:#dff8ec;color:#136549}
+.selection #historico{margin-top:46px;scroll-margin-top:116px}
+.selection :focus-visible,.agenda :focus-visible,.buyer-layout :focus-visible{outline:3px solid #9655f6;outline-offset:3px}
+.selection .withdraw,.account .withdraw{background:#fceaf0;color:#992644}
+.selection .withdraw:hover,.account .withdraw:hover{background:#91243e;color:white}
+@media(max-width:540px){.selection form button,.selection details a{width:100%;justify-content:center}.selection-heading>a{margin-bottom:8px}.selection .ath-status{margin:4px 0}}

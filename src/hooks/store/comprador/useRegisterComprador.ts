@@ -235,12 +235,12 @@ export function useRegisterComprador() {
           if (
             response.data.token
           ) {
-            localStorage.setItem(
+            sessionStorage.setItem(
               COMPRADOR_TOKEN_KEY,
               response.data.token,
             );
 
-            localStorage.setItem(
+            sessionStorage.setItem(
               COMPRADOR_USER_KEY,
               JSON.stringify(
                 response.data
@@ -253,11 +253,11 @@ export function useRegisterComprador() {
            * LIMPA ESTADO TEMPORÁRIO
            * DO GOOGLE.
            */
-          localStorage.removeItem(
+          sessionStorage.removeItem(
             GOOGLE_REGISTER_TOKEN_KEY,
           );
 
-          localStorage.removeItem(
+          sessionStorage.removeItem(
             GOOGLE_REGISTER_USER_KEY,
           );
 

@@ -1506,3 +1506,8 @@
       1ms !important;
   }
 }
+.checkout-item-content,.checkout-item-main>div,.checkout-items,.checkout-error{min-width:0;overflow-wrap:anywhere}
+.checkout-item-details{flex-wrap:wrap}
+.checkout-submit-button:focus-visible{outline:3px solid #9053d8;outline-offset:3px}
+.checkout-submit-button:disabled{cursor:not-allowed}
+@media(max-width:620px){.checkout-item-main{display:flex;flex-direction:column;gap:10px;align-items:flex-start}.checkout-item-details{gap:8px}.checkout-submit-button{white-space:normal;min-height:50px}}
